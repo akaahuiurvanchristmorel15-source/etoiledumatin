@@ -21,6 +21,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\CompleteProfileController;
 use App\Http\Controllers\DonationController;
 use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\EmailVerificationController;
@@ -141,6 +142,10 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    // Compte créé avec Google : téléphone et acceptation des CGV avant tout le reste
+    Route::get('/terminer-inscription', [CompleteProfileController::class, 'show'])->name('account.complete');
+    Route::post('/terminer-inscription', [CompleteProfileController::class, 'store'])->name('account.complete.store')->middleware('throttle:register');
+
     Route::get('/email/verification', [EmailVerificationController::class, 'notice'])->name('verification.notice');
     Route::get('/email/verification/{id}/{hash}', [EmailVerificationController::class, 'verify'])->name('verification.verify')->middleware(['signed', 'throttle:6,1']);
     Route::post('/email/verification/renvoyer', [EmailVerificationController::class, 'send'])->name('verification.send')->middleware('throttle:3,1');

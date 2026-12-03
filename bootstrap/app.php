@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\BlockVisitorsDuringMaintenance;
 use App\Http\Middleware\EnsureAccountEmailIsVerified;
+use App\Http\Middleware\EnsureProfileIsComplete;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\IgnoreArrayQueryParameters;
 use App\Http\Middleware\RedirectToHttps;
@@ -48,6 +49,7 @@ return Application::configure(basePath: dirname(__DIR__))
             SecurityHeaders::class,
             'throttle:global',
             BlockVisitorsDuringMaintenance::class,
+            EnsureProfileIsComplete::class,
         ]);
 
         $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->isStaff() ? route('admin.dashboard') : route('library.index'));

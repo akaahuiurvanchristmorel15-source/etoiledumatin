@@ -28,9 +28,23 @@ class UserFactory extends Factory
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
+            'terms_accepted_at' => now(),
+            'phone' => '+225 07 '.fake()->numerify('## ## ## ##'),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
+    }
+
+    /**
+     * Compte créé avec Google, inscription pas encore terminée (ni téléphone, ni CGV acceptées).
+     */
+    public function withIncompleteProfile(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'google_id' => 'google-'.Str::random(10),
+            'phone' => null,
+            'terms_accepted_at' => null,
+        ]);
     }
 
     /**

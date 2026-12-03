@@ -134,6 +134,7 @@ class AuthController extends Controller
             'phone' => $validated['phone'],
             'password' => $validated['password'],
         ]);
+        $user->forceFill(['terms_accepted_at' => now()])->save();
 
         event(new Registered($user));
 

@@ -300,6 +300,62 @@ class AccountSecurityTest extends TestCase
         $this->assertSame('google-staff', $manager->fresh()->google_id);
     }
 
+    public function test_a_new_google_customer_must_finish_signing_up_before_using_the_site(): void
+    {
+        $this->enableGoogle();
+        $this->fakeGoogleUser('google-new', 'nouveau.client@gmail.com', 'Nouveau Client');
+
+        $this->get(route('auth.google.callback'));
+        $user = User::where('email', 'nouveau.client@gmail.com')->firstOrFail();
+        $this->assertTrue($user->needsToCompleteProfile());
+
+        // Tant que l'inscription n'est pas terminée, le site renvoie vers la dernière étape ; les CGV restent lisibles
+        $this->get(route('library.index'))->assertRedirect(route('account.complete'));
+        $this->get(route('checkout.index'))->assertRedirect(route('account.complete'));
+        $this->get(route('legal.terms'))->assertOk();
+        $this->get(route('account.complete'))->assertOk()->assertSee('Terminer mon inscription')->assertSee('nouveau.client@gmail.com');
+
+        $this->post(route('account.complete.store'), ['name' => 'Nouveau Client', 'phone' => '+225 07 12 34 56 78', 'terms' => '1'])
+            ->assertRedirect(route('checkout.index'));
+
+        $user->refresh();
+        $this->assertSame('+225 07 12 34 56 78', $user->phone);
+        $this->assertNotNull($user->terms_accepted_at);
+        $this->assertFalse($user->needsToCompleteProfile());
+        $this->get(route('library.index'))->assertOk();
+    }
+
+    public function test_finishing_sign_up_requires_a_phone_and_the_terms(): void
+    {
+        $user = User::factory()->withIncompleteProfile()->create();
+
+        $this->actingAs($user)
+            ->post(route('account.complete.store'), ['name' => $user->name, 'phone' => 'appelle-moi'])
+            ->assertSessionHasErrors(['phone', 'terms']);
+
+        $this->assertTrue($user->fresh()->needsToCompleteProfile());
+    }
+
+    public function test_registration_records_the_terms_acceptance_and_complete_accounts_skip_the_step(): void
+    {
+        $this->post(route('register'), $this->registrationData());
+
+        $user = User::where('email', 'nouveau.lecteur@test.ci')->firstOrFail();
+        $this->assertNotNull($user->terms_accepted_at);
+        $this->assertFalse($user->needsToCompleteProfile());
+
+        $this->actingAs($user)->get(route('account.complete'))->assertRedirect(route('library.index'));
+    }
+
+    public function test_team_accounts_are_never_asked_to_finish_signing_up(): void
+    {
+        $manager = User::where('role', 'manager')->firstOrFail();
+        $manager->forceFill(['phone' => null, 'terms_accepted_at' => null])->save();
+
+        $this->assertFalse($manager->fresh()->needsToCompleteProfile());
+        $this->actingAs($manager)->get(route('admin.dashboard'))->assertOk();
+    }
+
     public function test_google_login_refuses_unverified_google_emails(): void
     {
         $this->enableGoogle();

@@ -65,6 +65,7 @@ class DatabaseSeeder extends Seeder
             'password' => Hash::make('Lecteur@123456'),
             'role' => 'customer',
             'email_verified_at' => now(),
+            'terms_accepted_at' => now(),
             'phone' => '+225 05 55 44 33 22',
             'address' => 'Riviera Palmeraie, Rue Ministre',
             'city' => 'Abidjan',

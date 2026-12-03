@@ -29,8 +29,18 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
+            'terms_accepted_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Client créé avec Google qui n'a pas encore donné son téléphone ni accepté les CGV.
+     * Les comptes de l'équipe, créés depuis l'administration, n'y sont pas soumis.
+     */
+    public function needsToCompleteProfile(): bool
+    {
+        return ! $this->isStaff() && (blank($this->phone) || $this->terms_accepted_at === null);
     }
 
     /**
