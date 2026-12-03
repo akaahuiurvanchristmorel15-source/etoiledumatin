@@ -3,6 +3,7 @@
 namespace App\Services\Payment;
 
 use App\Contracts\PaymentGatewayInterface;
+use App\Models\Donation;
 use App\Models\Order;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Request;
@@ -92,6 +93,50 @@ class PaystackPaymentGateway implements PaymentGatewayInterface
 
             throw $e;
         }
+    }
+
+    /**
+     * Initialise le paiement d'un don ; en simulation, le donateur revient directement sur la page de retour.
+     */
+    public function initializeDonation(Donation $donation, string $callbackUrl): array
+    {
+        if ($this->isSimulationEnabled()) {
+            return [
+                'authorization_url' => $callbackUrl.'?reference='.urlencode($donation->reference),
+                'access_code' => 'sandbox_access_'.uniqid(),
+                'reference' => $donation->reference,
+            ];
+        }
+
+        $response = $this->client()
+            ->timeout(15)
+            ->post("{$this->paymentUrl}/transaction/initialize", [
+                'email' => $donation->donor_email,
+                'amount' => $donation->amount * 100,
+                'currency' => config('paystack.currency', 'XOF'),
+                'reference' => $donation->reference,
+                'callback_url' => $callbackUrl,
+                'channels' => ['mobile_money', 'card'],
+                'metadata' => [
+                    'donation_id' => $donation->id,
+                    'news_title' => $donation->news_title,
+                    'custom_fields' => [
+                        ['display_name' => 'Soutien', 'variable_name' => 'donation', 'value' => $donation->news_title],
+                    ],
+                ],
+            ]);
+
+        if ($response->successful() && $response->json('status') === true) {
+            return [
+                'authorization_url' => $response->json('data.authorization_url'),
+                'access_code' => $response->json('data.access_code'),
+                'reference' => $donation->reference,
+            ];
+        }
+
+        Log::error('Paystack Donation Initialization Error', ['status' => $response->status(), 'body' => $response->json()]);
+
+        throw new \RuntimeException('Erreur lors de l\'initialisation du don Paystack : '.($response->json('message') ?? 'Échec de connexion'));
     }
 
     /**

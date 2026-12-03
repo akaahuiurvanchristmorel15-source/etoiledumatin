@@ -21,6 +21,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\DonationController;
 use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\GoogleAuthController;
@@ -31,6 +32,7 @@ use App\Http\Controllers\OrderInvoiceController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SeoController;
+use App\Http\Controllers\TeamInvitationController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -50,6 +52,8 @@ Route::get('/livre/{book}/apercu-pdf', [CatalogController::class, 'previewPdf'])
 Route::post('/livre/{book}/avis', [CatalogController::class, 'addReview'])->name('books.review')->middleware(['verified.account', 'throttle:reviews']);
 Route::get('/actualites', [NewsController::class, 'index'])->name('news.index');
 Route::get('/actualites/{slug}', [NewsController::class, 'show'])->name('news.show');
+Route::post('/actualites/{slug}/soutenir', [DonationController::class, 'store'])->name('news.donate')->middleware('throttle:checkout');
+Route::get('/soutien/retour', [DonationController::class, 'callback'])->name('donations.callback')->middleware('throttle:payment-callback');
 Route::view('/mentions-legales', 'pages.legal.notice')->name('legal.notice');
 Route::view('/confidentialite', 'pages.legal.privacy')->name('legal.privacy');
 Route::view('/conditions-generales-de-vente', 'pages.legal.terms')->name('legal.terms');
@@ -142,6 +146,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/email/verification/renvoyer', [EmailVerificationController::class, 'send'])->name('verification.send')->middleware('throttle:3,1');
 });
 Route::get('/admin/connexion', [AuthController::class, 'showAdminLogin'])->name('admin.login');
+Route::get('/invitation-equipe/{user}', TeamInvitationController::class)->name('team.invitation')->middleware(['signed', 'throttle:password-reset']);
 Route::post('/deconnexion', [AuthController::class, 'logout'])->name('logout');
 
 /*
@@ -242,5 +247,6 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
         Route::post('/parametres/equipe', [AdminTeamController::class, 'store'])->name('settings.team.store')->middleware('throttle:team-invites');
         Route::put('/parametres/equipe/{member}', [AdminTeamController::class, 'update'])->name('settings.team.update');
         Route::delete('/parametres/equipe/{member}', [AdminTeamController::class, 'destroy'])->name('settings.team.destroy');
+        Route::post('/parametres/equipe/{member}/invitation', [AdminTeamController::class, 'resendInvitation'])->name('settings.team.invite')->middleware('throttle:team-invites');
     });
 });

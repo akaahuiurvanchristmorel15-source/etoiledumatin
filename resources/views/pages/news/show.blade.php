@@ -17,7 +17,15 @@
             'url' => route('news.show', $article->slug),
             'datePublished' => $article->event_date ? null : $article->published_at->toAtomString(),
             'startDate' => $article->event_date?->toAtomString(),
-            'location' => $article->event_date && $article->location ? ['@type' => 'Place', 'name' => $article->location, 'address' => $article->location] : null,
+            'eventAttendanceMode' => $article->event_date ? match (true) {
+                $article->isOnline() && filled($article->location) => 'https://schema.org/MixedEventAttendanceMode',
+                $article->isOnline() => 'https://schema.org/OnlineEventAttendanceMode',
+                default => 'https://schema.org/OfflineEventAttendanceMode',
+            } : null,
+            'location' => $article->event_date ? (array_values(array_filter([
+                $article->location ? ['@type' => 'Place', 'name' => $article->location, 'address' => $article->location] : null,
+                $article->isOnline() ? ['@type' => 'VirtualLocation', 'url' => route('news.show', $article->slug)] : null,
+            ])) ?: null) : null,
             'organizer' => $article->event_date ? ['@type' => 'Organization', 'name' => config('app.name'), 'url' => route('home')] : null,
             'publisher' => $article->event_date ? null : ['@type' => 'Organization', 'name' => config('app.name')],
         ]);
@@ -52,7 +60,7 @@
                 </figure>
             @endif
 
-            @if($article->event_date || $article->location)
+            @if($article->event_date || $article->location || $article->isOnline())
                 <dl class="news-event-box">
                     @if($article->event_date)
                         <div>
@@ -66,7 +74,74 @@
                             <dd>{{ $article->location }}</dd>
                         </div>
                     @endif
+                    @if($article->isOnline())
+                        <div>
+                            <dt>En ligne</dt>
+                            <dd>Sur Google Meet</dd>
+                        </div>
+                    @endif
                 </dl>
+            @endif
+
+            @if($article->isOnline())
+                <div class="news-meeting">
+                    @if($article->canStillBeJoined())
+                        <p class="news-meeting-text">Cette conférence se déroule en ligne. Rejoignez-la depuis votre ordinateur ou votre téléphone, avec l'application Google Meet ou votre navigateur.</p>
+                        <a href="{{ $article->meeting_url }}" class="news-meeting-cta" target="_blank" rel="noopener noreferrer">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><polyline points="22 8 16 12 22 16 22 8"/></svg>
+                            Rejoindre la conférence
+                        </a>
+                    @else
+                        <p class="news-meeting-text">Cette conférence en ligne est terminée.</p>
+                    @endif
+                </div>
+            @endif
+
+            @if($article->acceptsDonations())
+                @php
+                    $suggestions = collect([$article->donation_min, (int) (round(($article->donation_min + $article->donation_max) / 2 / 500) * 500), $article->donation_max])
+                        ->filter(fn (int $amount) => $amount >= $article->donation_min && $amount <= $article->donation_max)
+                        ->unique()
+                        ->values();
+                    $donationErrors = $errors->getBag('donation');
+                @endphp
+                <section id="soutenir" class="news-donate" aria-labelledby="news-donate-title"
+                         x-data="{ amount: @js((int) old('amount', $suggestions[1] ?? $article->donation_min)) }">
+                    <h2 id="news-donate-title" class="news-donate-title">Soutenir la conférence</h2>
+                    <p class="news-donate-text">Participez à l'organisation de cette conférence par un don de {{ number_format($article->donation_min, 0, ',', ' ') }} à {{ number_format($article->donation_max, 0, ',', ' ') }} FCFA, payé en toute sécurité par Mobile Money ou carte bancaire.</p>
+
+                    @if($donationErrors->any())
+                        <div class="news-donate-error" role="alert">{{ $donationErrors->first() }}</div>
+                    @endif
+
+                    <form action="{{ route('news.donate', $article->slug) }}" method="POST" class="news-donate-form" data-live-skip>
+                        @csrf
+                        <input type="text" name="website" value="" tabindex="-1" autocomplete="off" class="pg-honeypot" aria-hidden="true">
+
+                        <div class="news-donate-amounts" role="group" aria-label="Montants suggérés">
+                            @foreach($suggestions as $suggestion)
+                                <button type="button" class="news-donate-chip" :class="{ 'is-active': amount === {{ $suggestion }} }" x-on:click="amount = {{ $suggestion }}">{{ number_format($suggestion, 0, ',', ' ') }} F</button>
+                            @endforeach
+                        </div>
+
+                        <label class="news-donate-field">
+                            <span>Montant (FCFA)</span>
+                            <input type="number" name="amount" x-model.number="amount" min="{{ $article->donation_min }}" max="{{ $article->donation_max }}" step="100" required inputmode="numeric">
+                        </label>
+                        <label class="news-donate-field">
+                            <span>Votre nom <small>(facultatif)</small></span>
+                            <input type="text" name="donor_name" value="{{ old('donor_name', auth()->user()?->name) }}" maxlength="120" autocomplete="name">
+                        </label>
+                        <label class="news-donate-field">
+                            <span>Votre e-mail</span>
+                            <input type="email" name="donor_email" value="{{ old('donor_email', auth()->user()?->email) }}" required maxlength="150" autocomplete="email">
+                        </label>
+
+                        <button type="submit" class="news-donate-submit">
+                            Faire un don de <span x-text="new Intl.NumberFormat('fr-FR').format(amount || 0)">{{ number_format($suggestions[1] ?? $article->donation_min, 0, ',', ' ') }}</span> FCFA
+                        </button>
+                    </form>
+                </section>
             @endif
 
             <div class="news-article-content">

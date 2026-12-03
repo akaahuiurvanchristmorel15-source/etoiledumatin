@@ -4,9 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\Role;
 use App\Models\User;
+use App\Notifications\TeamInvitation;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class RolesAndTeamTest extends TestCase
@@ -124,11 +126,102 @@ class RolesAndTeamTest extends TestCase
         $member = User::where('email', 'awa.traore@nsoromma.ci')->firstOrFail();
         $this->assertSame('manager', $member->role);
         $this->assertNotNull($member->email_verified_at);
-        Notification::assertSentTo($member, ResetPassword::class);
+        Notification::assertSentTo($member, TeamInvitation::class, fn (TeamInvitation $invitation) => $invitation->roleLabel === $member->roleLabel()
+            && str_contains((string) $invitation->setPasswordUrl, '/invitation-equipe/'.$member->id));
+        Notification::assertNotSentTo($member, ResetPassword::class);
 
         // Le membre peut se connecter à l'administration avec son mot de passe provisoire
         auth()->logout();
         $this->post(route('login'), ['email' => 'awa.traore@nsoromma.ci', 'password' => 'Provisoire2026'])->assertRedirect(route('admin.dashboard'));
+    }
+
+    public function test_an_invited_member_chooses_their_password_from_the_email_link(): void
+    {
+        Notification::fake();
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.settings.team.store'), [
+                'name' => 'Kofi Mensah',
+                'email' => 'kofi@nsoromma.ci',
+                'role' => 'manager',
+                'send_invite' => '1',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success', fn (string $message) => str_contains($message, 'Une invitation a été envoyée à kofi@nsoromma.ci'));
+
+        $member = User::where('email', 'kofi@nsoromma.ci')->firstOrFail();
+        $link = null;
+        Notification::assertSentTo($member, TeamInvitation::class, function (TeamInvitation $invitation) use (&$link, $member) {
+            $link = $invitation->setPasswordUrl;
+
+            return str_contains($invitation->toMail($member)->render(), 'Choisir mon mot de passe');
+        });
+
+        auth()->logout();
+
+        // Encore valable 6 jours plus tard ; le lien ouvre le formulaire « nouveau mot de passe »
+        $this->travel(6)->days();
+        $response = $this->get($link);
+        $response->assertRedirectContains('/reinitialiser-mot-de-passe/');
+        parse_str((string) parse_url((string) $response->headers->get('Location'), PHP_URL_QUERY), $query);
+        $token = basename((string) parse_url((string) $response->headers->get('Location'), PHP_URL_PATH));
+
+        $this->post(route('password.update'), [
+            'token' => $token,
+            'email' => $query['email'],
+            'password' => 'MonSecret2026',
+            'password_confirmation' => 'MonSecret2026',
+        ])->assertSessionHasNoErrors();
+
+        $this->post(route('login'), ['email' => 'kofi@nsoromma.ci', 'password' => 'MonSecret2026'])->assertRedirect(route('admin.dashboard'));
+    }
+
+    public function test_invitation_links_expire_after_seven_days(): void
+    {
+        $member = User::where('role', 'manager')->firstOrFail();
+        $link = URL::temporarySignedRoute('team.invitation', now()->addDays(TeamInvitation::VALID_DAYS), ['user' => $member->id]);
+
+        $this->travel(8)->days();
+
+        $this->get($link)->assertForbidden();
+    }
+
+    public function test_an_existing_reader_added_to_the_team_is_told_by_email(): void
+    {
+        Notification::fake();
+        $reader = User::where('role', 'customer')->firstOrFail();
+
+        $this->actingAs($this->admin)->post(route('admin.settings.team.store'), [
+            'email' => $reader->email,
+            'role' => 'manager',
+            'send_invite' => '1',
+        ])->assertSessionHasNoErrors();
+
+        Notification::assertSentTo($reader, TeamInvitation::class, fn (TeamInvitation $invitation) => $invitation->setPasswordUrl === null);
+    }
+
+    public function test_an_invitation_can_be_sent_again(): void
+    {
+        Notification::fake();
+        $manager = User::where('role', 'manager')->firstOrFail();
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.settings.team.invite', $manager))
+            ->assertSessionHas('success');
+
+        Notification::assertSentTo($manager, TeamInvitation::class);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'team_invitation_sent', 'user_id' => $this->admin->id]);
+    }
+
+    public function test_a_password_is_required_without_an_invitation(): void
+    {
+        $this->actingAs($this->admin)->post(route('admin.settings.team.store'), [
+            'name' => 'Sans Invitation',
+            'email' => 'sans.invitation@nsoromma.ci',
+            'role' => 'manager',
+        ])->assertSessionHasErrorsIn('createMember', 'password');
+
+        $this->assertDatabaseMissing('users', ['email' => 'sans.invitation@nsoromma.ci']);
     }
 
     public function test_adding_an_existing_reader_promotes_their_account_whatever_the_capitals(): void

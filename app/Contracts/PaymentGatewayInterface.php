@@ -2,6 +2,7 @@
 
 namespace App\Contracts;
 
+use App\Models\Donation;
 use App\Models\Order;
 use Illuminate\Http\Request;
 
@@ -13,6 +14,13 @@ interface PaymentGatewayInterface
      * @return array{authorization_url: string, access_code: string, reference: string}
      */
     public function initializePayment(Order $order, string $callbackUrl): array;
+
+    /**
+     * Initialise le paiement d'un don (« Soutenir la conférence »), avec la référence déjà attribuée au don.
+     *
+     * @return array{authorization_url: string, access_code: string, reference: string}
+     */
+    public function initializeDonation(Donation $donation, string $callbackUrl): array;
 
     /**
      * Vérifie le statut d'une transaction via sa référence.

@@ -8,7 +8,7 @@
         <time class="news-card-date" datetime="{{ $item->published_at->toDateString() }}">{{ $item->published_at->locale('fr')->translatedFormat('j F Y') }}</time>
         <span class="news-card-title">{{ $item->title }}</span>
         <span class="news-card-excerpt">{{ Str::limit($item->excerpt, 160) }}</span>
-        @if($item->event_date || $item->location)
+        @if($item->event_date || $item->location || $item->isOnline())
             <span class="news-card-event">
                 @if($item->event_date)
                     <span>
@@ -20,6 +20,12 @@
                     <span>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
                         {{ $item->location }}
+                    </span>
+                @endif
+                @if($item->isOnline())
+                    <span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><polyline points="22 8 16 12 22 16 22 8"/></svg>
+                        En ligne
                     </span>
                 @endif
             </span>

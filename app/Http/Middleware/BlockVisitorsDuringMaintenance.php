@@ -15,7 +15,7 @@ class BlockVisitorsDuringMaintenance
      *
      * @var array<int, string>
      */
-    private const ALWAYS_OPEN_ROUTES = ['admin.*', 'password.*', 'logout', 'paystack.webhook', 'seo.robots'];
+    private const ALWAYS_OPEN_ROUTES = ['admin.*', 'password.*', 'team.invitation', 'logout', 'paystack.webhook', 'seo.robots'];
 
     /**
      * Mode maintenance (Paramètres › Maintenance) : les visiteurs voient « bientôt disponible »,

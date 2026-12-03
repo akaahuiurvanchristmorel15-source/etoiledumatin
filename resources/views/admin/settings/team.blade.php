@@ -48,6 +48,10 @@
                                 <td class="td-actions">
                                     @unless($isLocked)
                                         <div class="cell-actions">
+                                            <form action="{{ route('admin.settings.team.invite', $member) }}" method="POST" class="inline-form">
+                                                @csrf
+                                                <button type="submit" class="btn btn-secondary btn-sm" title="Envoie un nouveau lien pour choisir son mot de passe, valable 7 jours">Renvoyer l'invitation</button>
+                                            </form>
                                             <form action="{{ route('admin.settings.team.destroy', $member) }}" method="POST" class="inline-form" data-confirm="Retirer l'accès administration de {{ $member->name }} ? Son compte lecteur est conservé.">
                                                 @csrf
                                                 @method('DELETE')
@@ -100,12 +104,12 @@
                             <button type="button" class="btn btn-secondary btn-sm" data-password-generate title="Générer un nouveau mot de passe">Générer</button>
                             <button type="button" class="btn btn-ghost btn-sm" data-password-copy title="Copier le mot de passe">Copier</button>
                         </div>
-                        <p class="help">{{ app()->isProduction() ? '10 caractères minimum, avec majuscules, minuscules et chiffres.' : '8 caractères minimum, avec lettres et chiffres.' }} À communiquer au membre : il pourra le changer dans « Mon compte ».</p>
+                        <p class="help">Facultatif avec l'invitation par e-mail : le membre choisit alors son mot de passe. Sinon, {{ app()->isProduction() ? '10 caractères minimum, avec majuscules, minuscules et chiffres' : '8 caractères minimum, avec lettres et chiffres' }}, à lui communiquer.</p>
                         @error('password', 'createMember')<p class="error">{{ $message }}</p>@enderror
                     </div>
                     <label class="check">
                         <input type="checkbox" name="send_invite" value="1" @checked($errors->hasBag('createMember') ? old('send_invite') : true)>
-                        <span><span class="check-title">Envoyer un e-mail d'invitation</span><span class="check-help">Avec un lien pour choisir son propre mot de passe.</span></span>
+                        <span><span class="check-title">Envoyer un e-mail d'invitation</span><span class="check-help">Avec un lien, valable 7 jours, pour choisir son propre mot de passe. Un compte lecteur existant reçoit simplement l'accès à l'administration.</span></span>
                     </label>
                 </div>
                 <div class="card-footer">

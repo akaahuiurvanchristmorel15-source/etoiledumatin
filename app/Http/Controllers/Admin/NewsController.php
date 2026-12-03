@@ -103,7 +103,17 @@ class NewsController extends Controller
      */
     protected function newsAttributes(NewsRequest $request, ?News $news = null): array
     {
-        $data = collect($request->validated())->except(['cover_file', 'remove_cover'])->all();
+        $data = collect($request->validated())->except(['cover_file', 'remove_cover', 'is_online'])->all();
+
+        // Le lien Google Meet n'est gardé que pour une conférence annoncée en ligne
+        $isOnlineConference = NewsType::from($data['type'])->allowsOnlineMeeting() && $request->boolean('is_online');
+        $data['meeting_url'] = $isOnlineConference ? ($data['meeting_url'] ?? null) : null;
+
+        // Dons : la fourchette n'est gardée que si l'option est active ; désactivée, les dons passés restent enregistrés
+        $acceptsDonations = NewsType::from($data['type'])->allowsDonations() && $request->boolean('donations_enabled');
+        $data['donations_enabled'] = $acceptsDonations;
+        $data['donation_min'] = $acceptsDonations ? $data['donation_min'] : null;
+        $data['donation_max'] = $acceptsDonations ? $data['donation_max'] : null;
 
         if ($data['is_published'] && empty($data['published_at'])) {
             $data['published_at'] = $news?->published_at ?? now();

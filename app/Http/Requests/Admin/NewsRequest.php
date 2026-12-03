@@ -17,6 +17,9 @@ class NewsRequest extends FormRequest
     {
         $this->merge([
             'is_published' => $this->boolean('is_published'),
+            'is_online' => $this->boolean('is_online'),
+            'donations_enabled' => $this->boolean('donations_enabled'),
+            'meeting_url' => trim((string) $this->input('meeting_url')) ?: null,
         ]);
     }
 
@@ -34,6 +37,21 @@ class NewsRequest extends FormRequest
             'content' => ['required', 'string', 'max:60000'],
             'event_date' => ['nullable', 'date'],
             'location' => ['nullable', 'string', 'max:255'],
+            // Option du type « Conférence » : conférence en ligne avec un lien Google Meet
+            'is_online' => ['exclude_unless:type,'.NewsType::Conference->value, 'boolean'],
+            'meeting_url' => [
+                'exclude_unless:type,'.NewsType::Conference->value,
+                'nullable',
+                'required_if:is_online,true',
+                'string',
+                'max:255',
+                'url:https',
+                'regex:#^https://meet\.google\.com/[A-Za-z0-9_\-/]+(\?[A-Za-z0-9_\-=&%.]*)?$#',
+            ],
+            // Option du type « Conférence » : dons libres entre un minimum et un maximum (FCFA)
+            'donations_enabled' => ['exclude_unless:type,'.NewsType::Conference->value, 'boolean'],
+            'donation_min' => ['exclude_unless:type,'.NewsType::Conference->value, 'exclude_unless:donations_enabled,true', 'required', 'integer', 'min:100', 'max:10000000'],
+            'donation_max' => ['exclude_unless:type,'.NewsType::Conference->value, 'exclude_unless:donations_enabled,true', 'required', 'integer', 'gte:donation_min', 'max:10000000'],
             'book_id' => ['nullable', 'exists:books,id'],
             'published_at' => ['nullable', 'date'],
             'is_published' => ['boolean'],
@@ -54,9 +72,24 @@ class NewsRequest extends FormRequest
             'content' => 'contenu',
             'event_date' => 'date de l\'événement',
             'location' => 'lieu',
+            'meeting_url' => 'lien Google Meet',
+            'donation_min' => 'don minimum',
+            'donation_max' => 'don maximum',
             'book_id' => 'livre lié',
             'published_at' => 'date de publication',
             'cover_file' => 'image de couverture',
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'meeting_url.required_if' => 'Collez le lien Google Meet de la conférence en ligne.',
+            'meeting_url.url' => 'Le lien Google Meet doit commencer par https://meet.google.com/.',
+            'meeting_url.regex' => 'Le lien Google Meet doit commencer par https://meet.google.com/.',
         ];
     }
 }

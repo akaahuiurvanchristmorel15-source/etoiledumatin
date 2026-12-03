@@ -23,6 +23,23 @@ enum NewsType: string
     }
 
     /**
+     * Options propres au type, proposées dans le formulaire de l'administration.
+     * Conférence : partage d'un lien Google Meet pour une conférence en ligne.
+     */
+    public function allowsOnlineMeeting(): bool
+    {
+        return $this === self::Conference;
+    }
+
+    /**
+     * Conférence : « Soutenir la conférence », dons libres dans une fourchette.
+     */
+    public function allowsDonations(): bool
+    {
+        return $this === self::Conference;
+    }
+
+    /**
      * Libellé au pluriel pour les filtres de la page Actualités.
      */
     public function pluralLabel(): string

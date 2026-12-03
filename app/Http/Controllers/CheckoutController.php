@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Contracts\PaymentGatewayInterface;
 use App\Models\AuditLog;
+use App\Models\Donation;
 use App\Models\Order;
 use App\Services\CartService;
+use App\Services\DonationService;
 use App\Services\OrderService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -243,6 +245,19 @@ class CheckoutController extends Controller
             AuditLog::logThrottled((string) $request->ip(), 600, null, 'paystack_webhook_rejected');
 
             return response()->json(['message' => 'Signature invalide'], 400);
+        }
+
+        // Don « Soutenir la conférence » : même vérification du montant et de la devise qu'une commande
+        if ($result['event'] === 'charge.success' && str_starts_with((string) $result['reference'], DonationService::REFERENCE_PREFIX)) {
+            $donation = Donation::where('reference', $result['reference'])->first();
+            $amountPaid = (int) (($result['data']['amount'] ?? 0) / 100);
+            $currency = strtoupper((string) ($result['data']['currency'] ?? ''));
+
+            if ($donation && ! $donation->isPaid() && $amountPaid >= $donation->amount && $currency === strtoupper((string) config('paystack.currency', 'XOF'))) {
+                app(DonationService::class)->complete($donation, $result['data']['channel'] ?? 'paystack');
+            }
+
+            return response()->json(['status' => 'success'], 200);
         }
 
         if ($result['event'] === 'charge.success' && ! empty($result['reference'])) {
