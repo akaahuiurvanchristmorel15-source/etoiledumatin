@@ -76,6 +76,27 @@ class Setting extends Model
         return filled(self::get('branding.'.$name));
     }
 
+    /**
+     * Logo foncé (le symbole et le logo d'origine sont noirs) : éclairci en mode nuit pour rester visible.
+     * Pour un fichier envoyé, la teinte est mesurée à l'envoi (Paramètres › Nom et logo).
+     */
+    public static function brandInvertsInDark(string $name): bool
+    {
+        if (! self::hasCustomBrand($name)) {
+            return in_array($name, ['mark', 'logo'], true);
+        }
+
+        return self::get('branding.'.$name.'.dark') === '1';
+    }
+
+    /**
+     * Classe à poser sur l'image du logo : css/theme-dark.css l'éclaircit en mode nuit.
+     */
+    public static function brandDarkClass(string $name): string
+    {
+        return self::brandInvertsInDark($name) ? 'brand-invert-dark' : '';
+    }
+
     public static function put(string $key, ?string $value): void
     {
         self::updateOrCreate(['key' => $key], ['value' => $value]);

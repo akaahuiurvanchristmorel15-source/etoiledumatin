@@ -56,6 +56,22 @@ class BrandingTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['user_id' => $this->admin->id, 'action' => 'branding_updated']);
     }
 
+    public function test_dark_logos_are_lightened_in_night_mode_and_light_ones_are_left_alone(): void
+    {
+        // Logos d'origine : noirs, donc éclaircis
+        $this->get(route('home'))->assertSee('brand-invert-dark', false);
+
+        $this->actingAs($this->admin)->put(route('admin.settings.branding.update'), ['mark' => $this->solidPng(255, 255, 255)]);
+        $this->assertFalse(Setting::brandInvertsInDark('mark'));
+        auth()->logout();
+        $this->get(route('login'))->assertDontSee('pg-auth-mark brand-invert-dark', false);
+
+        $this->actingAs($this->admin)->put(route('admin.settings.branding.update'), ['mark' => $this->solidPng(20, 20, 30)]);
+        $this->assertTrue(Setting::brandInvertsInDark('mark'));
+        auth()->logout();
+        $this->get(route('login'))->assertSee('pg-auth-mark brand-invert-dark', false);
+    }
+
     public function test_the_original_logo_can_be_restored(): void
     {
         $this->actingAs($this->admin)->put(route('admin.settings.branding.update'), [
@@ -110,6 +126,18 @@ class BrandingTest extends TestCase
 
         $this->assertFalse(Setting::hasCustomBrand('favicon'));
         $this->assertFalse(Setting::hasCustomBrand('mark'));
+    }
+
+    private function solidPng(int $red, int $green, int $blue): UploadedFile
+    {
+        $image = imagecreatetruecolor(200, 200);
+        imagefill($image, 0, 0, imagecolorallocate($image, $red, $green, $blue));
+        ob_start();
+        imagepng($image);
+        $bytes = (string) ob_get_clean();
+        imagedestroy($image);
+
+        return UploadedFile::fake()->createWithContent('symbole.png', $bytes);
     }
 
     public function test_only_store_managers_can_change_the_logo(): void

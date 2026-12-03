@@ -176,6 +176,7 @@ class SettingsController extends Controller
             $previous = Setting::get('branding.'.$name);
 
             Setting::put('branding.'.$name, $file ? 'storage/'.$file->store('branding', 'public') : null);
+            Setting::put('branding.'.$name.'.dark', $file && $this->isMostlyDark((string) $file->getRealPath()) ? '1' : null);
 
             if ($previous) {
                 Storage::disk('public')->delete(Str::after($previous, 'storage/'));
@@ -191,6 +192,41 @@ class SettingsController extends Controller
         AuditLog::log($request->user()->id, 'branding_updated', ['assets' => $changed]);
 
         return back()->with('success', 'Le nom et le logo du site ont été mis à jour.');
+    }
+
+    /**
+     * Logo foncé ? Moyenne de luminosité des pixels visibles (la transparence est ignorée), sur un échantillon de la taille de l'image.
+     * Un logo foncé est éclairci en mode nuit ; sans l'extension GD, on le laisse tel quel.
+     */
+    private function isMostlyDark(string $path): bool
+    {
+        if (! function_exists('imagecreatefromstring') || ! ($image = @imagecreatefromstring((string) file_get_contents($path)))) {
+            return false;
+        }
+
+        $width = imagesx($image);
+        $height = imagesy($image);
+        $step = max(1, (int) floor(min($width, $height) / 48));
+        $total = 0.0;
+        $count = 0;
+
+        for ($x = 0; $x < $width; $x += $step) {
+            for ($y = 0; $y < $height; $y += $step) {
+                $color = imagecolorsforindex($image, imagecolorat($image, $x, $y));
+
+                // Pixels presque transparents : le fond du site apparaîtra à travers
+                if ($color['alpha'] > 100) {
+                    continue;
+                }
+
+                $total += (0.2126 * $color['red'] + 0.7152 * $color['green'] + 0.0722 * $color['blue']) / 255;
+                $count++;
+            }
+        }
+
+        imagedestroy($image);
+
+        return $count > 0 && $total / $count < 0.4;
     }
 
     public function maintenance(): View

@@ -59,6 +59,9 @@
                             <span class="badge {{ $isCustom ? 'badge-accent' : '' }}" style="margin-left: .35rem;">{{ $isCustom ? 'Personnalisé' : 'D\'origine' }}</span>
                         </label>
                         <p class="help" style="margin-top: 0;">{{ $asset['where'] }}</p>
+                        @if($name !== 'favicon' && \App\Models\Setting::brandInvertsInDark($name))
+                            <p class="help" style="margin-top: 0;">Logo foncé : il est éclairci automatiquement quand le site est en mode nuit.</p>
+                        @endif
                         <input type="file" id="brand_{{ $name }}" name="{{ $name }}" accept="{{ $asset['accept'] }}" class="input @error($name) is-invalid @enderror" style="width: 100%; max-width: 100%;">
                         <p class="help">{{ $asset['help'] }}</p>
                         @error($name)<p class="error">{{ $message }}</p>@enderror

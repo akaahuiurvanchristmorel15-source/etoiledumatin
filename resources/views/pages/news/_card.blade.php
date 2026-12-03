@@ -1,6 +1,6 @@
 <a href="{{ route('news.show', $item->slug) }}" class="news-card">
     <span class="news-card-media">
-        <img src="{{ $item->coverUrl() }}" alt="" loading="lazy"
+        <img src="{{ $item->coverUrl() }}" alt="" loading="lazy" @class([\App\Models\Setting::brandDarkClass('logo') => $item->coverUrl() === \App\Models\Setting::brandUrl('logo')])
              data-fallback="{{ \App\Models\Setting::brandUrl('logo') }}">
         <span class="news-badge">{{ $item->type->label() }}</span>
     </span>

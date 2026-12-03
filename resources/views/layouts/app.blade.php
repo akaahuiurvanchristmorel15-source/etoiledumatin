@@ -185,7 +185,7 @@
         <!-- 4. Pied de page -->
         <footer class="site-footer" role="contentinfo">
             <div class="site-footer-brand">
-                <img src="{{ \App\Models\Setting::brandUrl('mark') }}" alt="" width="26" height="26">
+                <img src="{{ \App\Models\Setting::brandUrl('mark') }}" alt="" width="26" height="26" class="{{ \App\Models\Setting::brandDarkClass('mark') }}">
                 <span>© {{ date('Y') }} {{ config('app.name') }} — Librairie panafricaine</span>
             </div>
             <nav class="site-footer-links" aria-label="Liens du pied de page">

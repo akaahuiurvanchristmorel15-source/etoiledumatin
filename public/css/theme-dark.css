@@ -55,6 +55,12 @@ html[data-theme="dark"] :where(.pg-btn, .spotlight-cta, .filter-apply, .site-pag
     color: var(--on-ink) !important;
 }
 html[data-theme="dark"] .shelf-arrow:hover:not(:disabled) { color: var(--on-ink) !important; }
+html[data-theme="dark"] .catalog-empty-action { color: var(--on-ink); }
+html[data-theme="dark"] .site-cart-badge { color: var(--on-ink) !important; }
+
+/* Rouge (erreurs, « Retirer ») et vert (succès) éclaircis : les teintes du mode jour sont trop sombres sur fond nuit */
+html[data-theme="dark"] .pg { --danger: #F79A8E; --success: #6CE9A6; }
+html[data-theme="dark"] .pg-link-danger:hover { color: #FBC1B8; }
 html[data-theme="dark"] :is(.pg-btn, .spotlight-cta, .filter-apply, .drawer-btn):hover { background: #FFFFFF; border-color: #FFFFFF; }
 html[data-theme="dark"] :is(.pg-btn-ghost, .drawer-btn-ghost) { color: var(--shell-ink) !important; border-color: rgba(236, 232, 223, .3); }
 html[data-theme="dark"] :is(.pg-btn-ghost, .drawer-btn-ghost):hover { background: var(--hover-tint); }
@@ -81,6 +87,20 @@ html[data-theme="dark"] .legal-missing { background: rgba(217, 174, 92, .2); col
 html[data-theme="dark"] :is(.news-card, .news-book, .news-filter:not(.is-active)) { background: var(--shell-panel); }
 html[data-theme="dark"] .news-article-content { color: var(--shell-ink-soft); }
 
+/* Actualités : « --ink » sert aussi de fond (badges, agenda, bloc Meet…) ; en mode nuit ces aplats restent sombres */
+html[data-theme="dark"] :is(.news-badge, .news-aside, .news-meeting, .news-book-cta, .news-filter.is-active, .news-donate-chip.is-active) {
+    background: #0C0E13; border-color: rgba(217, 174, 92, .35);
+}
+html[data-theme="dark"] :is(.news-aside, .news-meeting, .news-filter.is-active) { color: var(--shell-ink); }
+html[data-theme="dark"] .news-agenda-place { color: var(--shell-ink-soft); }
+html[data-theme="dark"] :is(.news-meeting-cta, .news-donate-submit) { color: #14161D; }
+html[data-theme="dark"] .news-donate { background: var(--shell-panel); border-color: rgba(217, 174, 92, .3); }
+html[data-theme="dark"] :is(.news-donate-text, .news-donate-field small) { color: var(--shell-ink-soft); }
+html[data-theme="dark"] .news-donate-chip { border-color: rgba(236, 232, 223, .25); }
+html[data-theme="dark"] .news-donate-field input { background: #14161D; border-color: rgba(236, 232, 223, .2); color: var(--shell-ink); }
+html[data-theme="dark"] .news-donate-error { background: rgba(240, 120, 105, .12); color: #F4A99D; }
+html[data-theme="dark"] .home-news-link { color: #E3BE73; }
+
 /* ---------- Notifications : restent sombres, mais détachées du fond ---------- */
 html[data-theme="dark"] .toast { background: #2A2E3A; box-shadow: 0 22px 44px -18px rgba(0, 0, 0, .7), 0 0 0 1px rgba(236, 232, 223, .08); }
 html[data-theme="dark"] .toast-info .toast-icon { background: #3A3F4C; color: var(--shell-ink); }
@@ -98,7 +118,8 @@ html[data-theme="dark"] .home { --board: 74, 62, 44; }
 
 /* ---------- Logo : marque et nom écrits en noir ---------- */
 html[data-theme="dark"] .brand-logo > span { color: var(--shell-ink) !important; }
-html[data-theme="dark"] img[src*="nsoromma-mark"] { filter: invert(.92); }
+/* Logos foncés (ceux d'origine, ou un logo envoyé mesuré comme foncé) : éclaircis pour rester visibles sur fond sombre */
+html[data-theme="dark"] img.brand-invert-dark { filter: invert(.92) !important; }
 
 /* ---------- En-tête et barre d'onglets mobiles ---------- */
 html[data-theme="dark"] .mobile-menu-btn { background: #232731 !important; border-color: rgba(236, 232, 223, .1) !important; color: var(--shell-ink) !important; }

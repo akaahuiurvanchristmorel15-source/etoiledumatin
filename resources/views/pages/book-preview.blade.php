@@ -12,6 +12,17 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/reader.css') }}?v={{ filemtime(public_path('css/reader.css')) }}">
+
+    {{-- Même mode jour / nuit que le reste du site (choix mémorisé, sinon réglage de l'appareil) --}}
+    <meta name="color-scheme" content="light dark">
+    <script nonce="{{ Vite::cspNonce() }}">
+        (function () {
+            var theme = null;
+            try { theme = localStorage.getItem('theme'); } catch (e) {}
+            document.documentElement.dataset.theme = theme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        })();
+    </script>
+    <link rel="stylesheet" href="{{ asset('css/theme-dark.css') }}?v={{ filemtime(public_path('css/theme-dark.css')) }}">
 </head>
 <body class="reader">
     @php

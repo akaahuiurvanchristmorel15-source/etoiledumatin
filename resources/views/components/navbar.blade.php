@@ -27,7 +27,7 @@
 
     <aside class="site-rail" aria-label="Navigation principale">
         <a href="{{ route('home') }}" class="site-rail-logo" aria-label="Accueil {{ config('app.name') }}">
-            <img src="{{ \App\Models\Setting::brandUrl('mark') }}" alt="" width="34" height="34">
+            <img src="{{ \App\Models\Setting::brandUrl('mark') }}" alt="" width="34" height="34" class="{{ \App\Models\Setting::brandDarkClass('mark') }}">
         </a>
 
         <nav class="site-rail-nav">
@@ -192,7 +192,7 @@
 
         <div class="drawer-head">
             <a href="{{ route('home') }}" class="drawer-brand" aria-label="Accueil {{ config('app.name') }}">
-                <img src="{{ \App\Models\Setting::brandUrl('mark') }}" alt="" width="28" height="28">
+                <img src="{{ \App\Models\Setting::brandUrl('mark') }}" alt="" width="28" height="28" class="{{ \App\Models\Setting::brandDarkClass('mark') }}">
                 <span>{{ config('app.name') }}</span>
             </a>
             <button type="button" class="drawer-close" @click="mobileMenuOpen = false" aria-label="Fermer le menu">
