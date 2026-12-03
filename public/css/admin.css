@@ -490,6 +490,8 @@ button { font: inherit; }
 
 /* ---------- Connexion à l'administration ---------- */
 .admin-auth { background: var(--bg); }
+.admin-auth-divider { display: flex; align-items: center; gap: .75rem; margin: 1.25rem 0; color: var(--muted); font-size: .8rem; }
+.admin-auth-divider::before, .admin-auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--border-strong); }
 .admin-auth .toast-stack { top: 1.5rem; }
 .admin-auth-layout { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .admin-auth-brand {

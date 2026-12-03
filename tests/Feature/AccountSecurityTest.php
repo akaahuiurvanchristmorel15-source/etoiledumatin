@@ -275,6 +275,31 @@ class AccountSecurityTest extends TestCase
         $this->assertSame(1, User::where('email', $customer->email)->count());
     }
 
+    public function test_google_is_offered_on_sign_up_and_on_the_admin_login(): void
+    {
+        $this->enableGoogle();
+
+        $this->get(route('register'))->assertOk()->assertSee('Continuer avec Google');
+        $this->get(route('admin.login'))->assertOk()->assertSee('Continuer avec Google')->assertSee(route('auth.google'), false);
+
+        config(['services.google.client_id' => null, 'services.google.client_secret' => null]);
+        $this->get(route('admin.login'))->assertDontSee('Continuer avec Google');
+    }
+
+    public function test_a_team_member_signing_in_with_google_still_needs_the_email_code(): void
+    {
+        Notification::fake();
+        config(['auth.admin_two_factor' => true]);
+        $this->enableGoogle();
+        $manager = User::where('role', 'manager')->firstOrFail();
+        $this->fakeGoogleUser('google-staff', $manager->email, $manager->name);
+
+        $this->get(route('auth.google.callback'))->assertRedirect(route('admin.two-factor'));
+
+        $this->assertGuest();
+        $this->assertSame('google-staff', $manager->fresh()->google_id);
+    }
+
     public function test_google_login_refuses_unverified_google_emails(): void
     {
         $this->enableGoogle();
