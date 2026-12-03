@@ -45,7 +45,7 @@ class ProformaInvoicePdf extends Fpdi
         $this->SetAutoPageBreak(false);
         $this->cMargin = 0;
         $this->AliasNbPages();
-        $this->SetCreator('NSOROMMA');
+        $this->SetCreator(config('app.name'));
         $this->SetTitle($this->encode('Facture proforma '.$this->number()));
     }
 
@@ -125,14 +125,19 @@ class ProformaInvoicePdf extends Fpdi
 
     private function drawMasthead(): void
     {
-        $logo = public_path('images/brand/nsoromma-mark.png');
+        // Le symbole choisi dans Paramètres › Logo ; FPDF ne lit ni le WebP ni un fichier manquant : on garde alors l'original
+        $logo = public_path(Setting::brandAsset('mark'));
+
+        if (! is_file($logo) || ! in_array(strtolower(pathinfo($logo, PATHINFO_EXTENSION)), ['png', 'jpg', 'jpeg'], true)) {
+            $logo = public_path(Setting::BRAND_DEFAULTS['mark']);
+        }
 
         if (is_file($logo)) {
             $this->Image($logo, self::MARGIN, 19, 11, 11);
         }
 
         $this->setFontStyle('Times', '', 13, self::INK);
-        $this->drawTrackedText(self::MARGIN + 14, 26.2, 'NSOROMMA', 0.9);
+        $this->drawTrackedText(self::MARGIN + 14, 26.2, config('app.name'), 0.9);
 
         $this->setFontStyle('Times', '', 24, self::INK);
         $this->SetXY(self::MARGIN, 18);

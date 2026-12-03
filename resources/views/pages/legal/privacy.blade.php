@@ -1,12 +1,12 @@
 @extends('pages.legal.layout')
-@section('title', 'Politique de confidentialité — NSOROMMA')
-@section('meta_description', 'Quelles données NSOROMMA collecte, pourquoi, combien de temps, et comment exercer vos droits.')
+@section('title', 'Politique de confidentialité — '.config('app.name'))
+@section('meta_description', 'Quelles données '.config('app.name').' collecte, pourquoi, combien de temps, et comment exercer vos droits.')
 @section('legal_title', 'Politique de confidentialité')
 
 @section('legal_body')
     <p>
         Cette politique explique quelles données personnelles <x-legal-value name="legal_company_name" /> collecte lorsque vous utilisez
-        la librairie NSOROMMA, pourquoi, avec qui elles sont partagées, combien de temps elles sont conservées et comment exercer vos droits.
+        la librairie {{ config('app.name') }}, pourquoi, avec qui elles sont partagées, combien de temps elles sont conservées et comment exercer vos droits.
         Elle s'applique conformément à la loi ivoirienne n° 2013-450 du 19 juin 2013 relative à la protection des données à caractère personnel.
     </p>
 
@@ -58,7 +58,7 @@
     <p>Nous ne vendons pas vos données et ne les utilisons pas à des fins publicitaires. Le site n'utilise aucun outil de mesure d'audience ni de publicité.</p>
 
     <h2>3. Destinataires</h2>
-    <p>Vos données sont accessibles à l'équipe NSOROMMA habilitée (gestion des commandes, du catalogue, de la livraison) et, pour ce qui les concerne, à :</p>
+    <p>Vos données sont accessibles à l'équipe {{ config('app.name') }} habilitée (gestion des commandes, du catalogue, de la livraison) et, pour ce qui les concerne, à :</p>
     <ul>
         <li><strong>Paystack</strong>, pour le paiement par Mobile Money ou carte bancaire. Vos numéros de carte ne transitent ni ne sont conservés sur notre site.</li>
         <li><strong>Google</strong>, si vous choisissez de vous connecter avec votre compte Google (nous recevons alors vos nom et adresse e-mail).</li>

@@ -4,11 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <title>Connexion à l'administration — NSOROMMA</title>
+    <title>Connexion à l'administration — {{ config('app.name') }}</title>
 
-    <link rel="icon" href="{{ asset('favicon.ico') }}?v=2" sizes="any">
-    <link rel="icon" type="image/png" href="{{ asset('images/brand/favicon.png') }}?v=2">
-    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}?v=2">
+    <x-favicon />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -20,10 +18,10 @@
 
     <main class="admin-auth-layout">
         <aside class="admin-auth-brand" aria-hidden="true">
-            <img src="{{ asset('images/brand/nsoromma-mark.png') }}" alt="" class="admin-auth-mark" width="160" height="160">
+            <img src="{{ \App\Models\Setting::brandUrl('mark') }}" alt="" class="admin-auth-mark" width="160" height="160">
             <div>
                 <p class="admin-auth-quote">« Enfant des cieux, étoiles »</p>
-                <p class="admin-auth-caption">NSOROMMA — Espace d'administration</p>
+                <p class="admin-auth-caption">{{ config('app.name') }} — Espace d'administration</p>
             </div>
         </aside>
 
@@ -36,7 +34,7 @@
             <div class="admin-auth-form">
                 <p class="admin-auth-eyebrow">Administration</p>
                 <h1 class="page-title">Connexion</h1>
-                <p class="page-subtitle">Réservé à l'équipe NSOROMMA : gestion du catalogue, des commandes et des paramètres.</p>
+                <p class="page-subtitle">Réservé à l'équipe {{ config('app.name') }} : gestion du catalogue, des commandes et des paramètres.</p>
 
                 @if($errors->any())
                     <div class="alert alert-error" role="alert" style="margin-top: 1.5rem;">

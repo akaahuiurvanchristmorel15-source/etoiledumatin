@@ -33,7 +33,7 @@ class EnsureUserIsAdmin
         if (! auth()->user()->isStaff()) {
             AuditLog::logThrottled((string) auth()->id(), 900, auth()->id(), 'admin_access_denied', ['path' => '/'.ltrim($request->path(), '/')]);
 
-            abort(403, 'Accès réservé au personnel d\'administration de NSOROMMA.');
+            abort(403, 'Accès réservé au personnel d\'administration de '.config('app.name').'.');
         }
 
         $allowedIps = config('admin.allowed_ips');

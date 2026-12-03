@@ -76,7 +76,7 @@ class News extends Model
         return match (true) {
             (bool) $this->cover_image => asset($this->cover_image),
             (bool) $this->book?->cover_image => asset($this->book->cover_image),
-            default => asset('images/brand/nsoromma-logo.png'),
+            default => Setting::brandUrl('logo'),
         };
     }
 }

@@ -26,7 +26,7 @@ class SecurityAlert extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $message = (new MailMessage)
-            ->subject('Alerte de sécurité — NSOROMMA')
+            ->subject('Alerte de sécurité — '.config('app.name'))
             ->greeting('Activité inhabituelle détectée')
             ->line('Entre '.$this->since->format('d/m/Y H:i').' et '.$this->until->format('H:i').', le journal de sécurité a relevé :');
 

@@ -1,6 +1,6 @@
 @extends('pages.legal.layout')
-@section('title', 'Mentions légales — NSOROMMA')
-@section('meta_description', 'Éditeur, hébergeur et informations légales de la librairie en ligne NSOROMMA.')
+@section('title', 'Mentions légales — '.config('app.name'))
+@section('meta_description', 'Éditeur, hébergeur et informations légales de la librairie en ligne '.config('app.name').'.')
 @section('legal_title', 'Mentions légales')
 
 @section('legal_body')

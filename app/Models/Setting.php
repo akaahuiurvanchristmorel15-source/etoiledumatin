@@ -43,6 +43,39 @@ class Setting extends Model
         return (string) (self::allValues()['content.'.$name] ?? config('site.content.'.$name.'.default', ''));
     }
 
+    /**
+     * Fichiers d'identité visuelle d'origine, remplaçables dans Paramètres › Logo :
+     * le symbole (en-têtes, menus, factures), le logo complet (partages sur les réseaux) et l'icône d'onglet.
+     */
+    /**
+     * Nom affiché tant qu'aucun autre n'est saisi dans Paramètres › Nom et logo (indépendant d'APP_NAME).
+     */
+    public const DEFAULT_SITE_NAME = 'NSOROMMA';
+
+    public const BRAND_DEFAULTS = [
+        'mark' => 'images/brand/nsoromma-mark.png',
+        'logo' => 'images/brand/nsoromma-logo.png',
+        'favicon' => 'images/brand/favicon.png',
+    ];
+
+    /**
+     * Chemin public (relatif à public/) du fichier de marque : celui envoyé par l'équipe, ou l'original.
+     */
+    public static function brandAsset(string $name): string
+    {
+        return self::get('branding.'.$name) ?: self::BRAND_DEFAULTS[$name];
+    }
+
+    public static function brandUrl(string $name): string
+    {
+        return asset(self::brandAsset($name));
+    }
+
+    public static function hasCustomBrand(string $name): bool
+    {
+        return filled(self::get('branding.'.$name));
+    }
+
     public static function put(string $key, ?string $value): void
     {
         self::updateOrCreate(['key' => $key], ['value' => $value]);

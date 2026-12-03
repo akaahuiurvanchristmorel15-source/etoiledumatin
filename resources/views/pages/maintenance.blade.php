@@ -4,10 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <title>Bientôt disponible — NSOROMMA</title>
+    <title>Bientôt disponible — {{ config('app.name') }}</title>
 
-    <link rel="icon" href="{{ asset('favicon.ico') }}?v=2" sizes="any">
-    <link rel="icon" type="image/png" href="{{ asset('images/brand/favicon.png') }}?v=2">
+    <x-favicon />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -30,7 +29,7 @@
         main { position: relative; isolation: isolate; max-width: 34rem; }
         main::before { content: ''; position: absolute; inset: -4rem; z-index: -1; background: radial-gradient(closest-side, rgba(9, 10, 15, .8) 55%, transparent); }
         .mark { width: 96px; height: 96px; margin: 0 auto; animation: glow 3.2s ease-in-out infinite; }
-        .mark::before { content: ''; display: block; height: 100%; background: var(--accent); -webkit-mask: url('{{ asset('images/brand/nsoromma-mark.png') }}') center / contain no-repeat; mask: url('{{ asset('images/brand/nsoromma-mark.png') }}') center / contain no-repeat; }
+        .mark::before { content: ''; display: block; height: 100%; background: var(--accent); -webkit-mask: url('{{ \App\Models\Setting::brandUrl('mark') }}') center / contain no-repeat; mask: url('{{ \App\Models\Setting::brandUrl('mark') }}') center / contain no-repeat; }
         .eyebrow { margin: 1.75rem 0 0; font-size: .72rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--accent); }
         h1 { margin: .6rem 0 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: clamp(2.2rem, 7vw, 3.2rem); line-height: 1.1; }
         p.message { margin: 1.1rem auto 0; max-width: 28rem; color: var(--muted); line-height: 1.7; white-space: pre-line; }
@@ -56,7 +55,7 @@
         <h1>Le site sera bientôt disponible</h1>
         <p class="message">{{ $message ?: 'Nous effectuons quelques améliorations techniques. Merci de votre patience, revenez dans un instant.' }}</p>
         <div class="rule"></div>
-        <div class="brand">NSOROMMA</div>
+        <div class="brand">{{ config('app.name') }}</div>
         <a href="{{ route('admin.login') }}" class="staff">Accès équipe</a>
     </main>
 </body>

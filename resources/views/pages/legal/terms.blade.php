@@ -1,12 +1,12 @@
 @extends('pages.legal.layout')
-@section('title', 'Conditions générales de vente — NSOROMMA')
-@section('meta_description', 'Conditions de vente des livres papier, e-books PDF et abonnements d\'écoute audio de la librairie NSOROMMA.')
+@section('title', 'Conditions générales de vente — '.config('app.name'))
+@section('meta_description', 'Conditions de vente des livres papier, e-books PDF et abonnements d\'écoute audio de la librairie '.config('app.name').'.')
 @section('legal_title', 'Conditions générales de vente')
 
 @section('legal_body')
     <h2>1. Objet</h2>
     <p>
-        Les présentes conditions régissent les ventes conclues sur la librairie en ligne NSOROMMA, exploitée par
+        Les présentes conditions régissent les ventes conclues sur la librairie en ligne {{ config('app.name') }}, exploitée par
         <x-legal-value name="legal_company_name" /> (RCCM <x-legal-value name="legal_rccm" />), entre l'éditeur et toute personne
         passant commande (« le client »). Passer commande vaut acceptation des présentes conditions.
     </p>

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Simulation de paiement — NSOROMMA')
+@section('title', 'Simulation de paiement — '.config('app.name'))
 @section('robots', 'noindex, nofollow')
 @section('meta_description', 'Environnement de simulation des paiements Paystack.')
 

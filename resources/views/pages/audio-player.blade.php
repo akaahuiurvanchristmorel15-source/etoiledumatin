@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Écoute — '.$book->title.' — NSOROMMA')
+@section('title', 'Écoute — '.$book->title.' — '.config('app.name'))
 @section('robots', 'noindex, nofollow')
 
 @push('styles')

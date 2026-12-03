@@ -1,6 +1,6 @@
 @extends('layouts.app')
-@section('title', ($selectedType ? $selectedType->pluralLabel().' — ' : '').'Actualités — NSOROMMA')
-@section('meta_description', 'Événements, sorties de livres, conférences et annonces de la librairie panafricaine NSOROMMA.')
+@section('title', ($selectedType ? $selectedType->pluralLabel().' — ' : '').'Actualités — '.config('app.name'))
+@section('meta_description', 'Événements, sorties de livres, conférences et annonces de la librairie panafricaine '.config('app.name').'.')
 @section('canonical', route('news.index', array_filter(['type' => $selectedType?->value, 'page' => $news->currentPage() > 1 ? $news->currentPage() : null])))
 
 @push('styles')
@@ -11,7 +11,7 @@
     <div class="news" data-live="news">
         <header class="news-header">
             <p class="news-eyebrow">Actualités</p>
-            <h1 class="news-title">{{ $selectedType?->pluralLabel() ?? 'La vie de NSOROMMA' }}</h1>
+            <h1 class="news-title">{{ $selectedType?->pluralLabel() ?? 'La vie de '.config('app.name') }}</h1>
             <p class="news-subtitle">Événements, sorties de livres, conférences et annonces : suivez l'actualité de la librairie et de ses auteurs.</p>
 
             <ul class="news-filters" aria-label="Filtrer par type">

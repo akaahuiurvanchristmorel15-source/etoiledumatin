@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Créer un compte — NSOROMMA')
+@section('title', 'Créer un compte — '.config('app.name'))
 @section('robots', 'noindex, nofollow')
 @section('meta_description', 'Créez votre compte lecteur pour télécharger vos e-books et suivre vos commandes de livres.')
 
@@ -76,7 +76,7 @@
 
                     <label class="pg-checkbox">
                         <input type="checkbox" name="terms" value="1" required @checked(old('terms'))>
-                        <span>J'accepte les <a href="{{ route('legal.terms') }}">conditions générales de vente</a> et la <a href="{{ route('legal.privacy') }}">politique de confidentialité</a> de NSOROMMA.</span>
+                        <span>J'accepte les <a href="{{ route('legal.terms') }}">conditions générales de vente</a> et la <a href="{{ route('legal.privacy') }}">politique de confidentialité</a> de {{ config('app.name') }}.</span>
                     </label>
                     @error('terms')<span class="pg-error">{{ $message }}</span>@enderror
 

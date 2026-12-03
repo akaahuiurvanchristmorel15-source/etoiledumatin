@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'NSOROMMA — Librairie panafricaine : livres papier, PDF & audio')
-@section('meta_description', 'NSOROMMA : spiritualité, philosophie, religion et savoirs africains en livre papier, e-book PDF et livre audio.')
+@section('title', config('app.name').' — Librairie panafricaine : livres papier, PDF & audio')
+@section('meta_description', config('app.name').' : spiritualité, philosophie, religion et savoirs africains en livre papier, e-book PDF et livre audio.')
 @section('body_class', 'broks-page home-page')
 @section('canonical', route('home'))
 
@@ -12,7 +12,7 @@
             '@graph' => [
                 [
                     '@type' => 'WebSite',
-                    'name' => 'NSOROMMA',
+                    'name' => config('app.name'),
                     'url' => route('home'),
                     'inLanguage' => 'fr',
                     'potentialAction' => [
@@ -23,9 +23,9 @@
                 ],
                 [
                     '@type' => 'BookStore',
-                    'name' => 'NSOROMMA',
+                    'name' => config('app.name'),
                     'url' => route('home'),
-                    'logo' => asset('images/brand/nsoromma-logo.png'),
+                    'logo' => \App\Models\Setting::brandUrl('logo'),
                     'description' => 'Librairie panafricaine : spiritualité, philosophie, religion et savoirs africains en papier, PDF et audio.',
                 ],
             ],
@@ -150,7 +150,7 @@
                                 <dl class="spotlight-details">
                                     <div>
                                         <dt>Édition</dt>
-                                        <dd>{{ $book->publisher ?: 'NSOROMMA' }}@if($book->category)<br>Collection {{ $book->category->name }}@endif</dd>
+                                        <dd>{{ $book->publisher ?: config('app.name') }}@if($book->category)<br>Collection {{ $book->category->name }}@endif</dd>
                                     </div>
                                     <div>
                                         <dt>Langue</dt>

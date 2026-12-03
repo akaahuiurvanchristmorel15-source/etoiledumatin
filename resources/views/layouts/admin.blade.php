@@ -5,11 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
-    <title>@yield('title', 'Administration') — NSOROMMA</title>
+    <title>@yield('title', 'Administration') — {{ config('app.name') }}</title>
 
-    <link rel="icon" href="{{ asset('favicon.ico') }}?v=2" sizes="any">
-    <link rel="icon" type="image/png" href="{{ asset('images/brand/favicon.png') }}?v=2">
-    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}?v=2">
+    <x-favicon />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -42,8 +40,8 @@
 
     <aside class="sidebar" id="sidebar" aria-label="Navigation de l'administration">
         <a href="{{ route('admin.dashboard') }}" class="sidebar-brand">
-            <img src="{{ asset('images/brand/nsoromma-mark.png') }}" alt="" class="sidebar-logo" width="30" height="30">
-            <span class="sidebar-name">NSOROMMA<small>Administration</small></span>
+            <img src="{{ \App\Models\Setting::brandUrl('mark') }}" alt="" class="sidebar-logo" width="30" height="30">
+            <span class="sidebar-name">{{ config('app.name') }}<small>Administration</small></span>
         </a>
 
         <nav class="sidebar-nav">
@@ -120,7 +118,7 @@
             @yield('content')
         </main>
 
-        <footer class="footer">© {{ date('Y') }} Éditions NSOROMMA</footer>
+        <footer class="footer">© {{ date('Y') }} Éditions {{ config('app.name') }}</footer>
     </div>
 
     <script nonce="{{ Vite::cspNonce() }}">

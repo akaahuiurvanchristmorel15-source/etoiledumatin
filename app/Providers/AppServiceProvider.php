@@ -51,6 +51,7 @@ class AppServiceProvider extends ServiceProvider
 
         $this->defineAdminAbilities();
         $this->applyShippingSettings();
+        $this->applySiteName();
         $this->configureSecurity();
 
         View::composer('layouts.admin', function ($view): void {
@@ -124,16 +125,16 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('password-change', fn (Request $request) => Limit::perMinute(5)->by($request->user()?->id ?: $request->ip()));
 
         VerifyEmail::toMailUsing(fn (object $notifiable, string $url) => (new MailMessage)
-            ->subject('Confirmez votre adresse e-mail — NSOROMMA')
-            ->greeting('Bienvenue sur NSOROMMA')
+            ->subject('Confirmez votre adresse e-mail — '.config('app.name'))
+            ->greeting('Bienvenue sur '.config('app.name'))
             ->line('Merci pour votre inscription. Confirmez votre adresse e-mail pour sécuriser votre compte.')
             ->action('Confirmer mon adresse', $url)
             ->line('Ce lien expire dans 60 minutes. Si vous n\'êtes pas à l\'origine de cette inscription, ignorez ce message.'));
 
         ResetPassword::toMailUsing(fn (object $notifiable, string $token) => (new MailMessage)
-            ->subject('Réinitialisation de votre mot de passe — NSOROMMA')
+            ->subject('Réinitialisation de votre mot de passe — '.config('app.name'))
             ->greeting('Bonjour')
-            ->line('Vous avez demandé à réinitialiser le mot de passe de votre compte NSOROMMA.')
+            ->line('Vous avez demandé à réinitialiser le mot de passe de votre compte '.config('app.name').'.')
             ->action('Choisir un nouveau mot de passe', route('password.reset', ['token' => $token, 'email' => $notifiable->getEmailForPasswordReset()]))
             ->line('Ce lien expire dans '.config('auth.passwords.users.expire').' minutes et ne sert qu\'une fois. Si vous n\'avez rien demandé, aucune action n\'est nécessaire.'));
     }
@@ -141,6 +142,22 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Remplace les tarifs et délais de livraison par ceux saisis dans les paramètres.
      */
+    /**
+     * Nom du site saisi dans Paramètres › Logo : titres des pages, en-têtes, e-mails (expéditeur compris) et PDF.
+     */
+    protected function applySiteName(): void
+    {
+        try {
+            $siteName = Setting::get('branding.site_name');
+        } catch (QueryException) {
+            $siteName = null;
+        }
+
+        $siteName = filled($siteName) ? $siteName : Setting::DEFAULT_SITE_NAME;
+
+        config(['app.name' => $siteName, 'mail.from.name' => $siteName]);
+    }
+
     protected function applyShippingSettings(): void
     {
         try {

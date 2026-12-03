@@ -1,5 +1,5 @@
 <aside class="pg-auth-brand" aria-hidden="true">
-    <img src="{{ asset('images/brand/nsoromma-mark.png') }}" alt="" class="pg-auth-mark" width="180" height="180">
+    <img src="{{ \App\Models\Setting::brandUrl('mark') }}" alt="" class="pg-auth-mark" width="180" height="180">
     <div>
         <p class="pg-auth-quote">« Enfant des cieux, étoiles »<small>Nsoromma — symbole adinkra</small></p>
         <ul class="pg-auth-perks">

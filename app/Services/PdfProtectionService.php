@@ -58,10 +58,10 @@ class PdfProtectionService
         $filename = Str::slug($book->title).'-edition-securisee.pdf';
 
         return response()->stream(function () use ($sourceFullPath, $book, $watermarkText) {
-            $pdf = new WatermarkedPdf('Librairie NSOROMMA — Édition numérique certifiée', $watermarkText);
+            $pdf = new WatermarkedPdf('Librairie '.config('app.name').' — Édition numérique certifiée', $watermarkText);
             $pdf->SetTitle($pdf->encode($book->title));
             $pdf->SetAuthor($pdf->encode($book->author));
-            $pdf->SetCreator('NSOROMMA');
+            $pdf->SetCreator(config('app.name'));
 
             if ($sourceFullPath && file_exists($sourceFullPath)) {
                 // Les pages importées occupent toute la feuille : aucun saut automatique ne doit s'ajouter
@@ -95,7 +95,7 @@ class PdfProtectionService
 
                 $pdf->SetFont('Helvetica', '', 10);
                 $pdf->SetTextColor(51, 51, 51);
-                $notice = "Cet ouvrage numérique vous a été délivré par la librairie en ligne « NSOROMMA ».\n\n"
+                $notice = 'Cet ouvrage numérique vous a été délivré par la librairie en ligne « '.config('app.name')." ».\n\n"
                     ."Résumé de l'œuvre :\n".$book->description."\n\n"
                     ."Extrait sélectionné :\n".($book->excerpt ?: 'Consultez les écrits et sagesses ancestrales dans cette édition originale.')."\n\n"
                     .'Rappel légal : Conformément au Code de la propriété intellectuelle et aux conditions générales de vente, '
@@ -130,7 +130,7 @@ class PdfProtectionService
             $pdf->SetAutoPageBreak(false);
             $pdf->SetTitle($this->latin('Extrait — '.$book->title));
             $pdf->SetAuthor($this->latin($book->author));
-            $pdf->SetCreator('NSOROMMA');
+            $pdf->SetCreator(config('app.name'));
 
             if ($sourceFullPath && file_exists($sourceFullPath)) {
                 $pageLimit = min($pdf->setSourceFile($sourceFullPath), 3);
@@ -337,7 +337,7 @@ class PdfProtectionService
         $pdf->SetFont('Helvetica', '', 7);
         $this->text($pdf, self::MUTED);
         $pdf->SetXY(15, $height - 12);
-        $pdf->Cell(($width - 30) / 2, 5, $this->latin('Extrait gratuit · NSOROMMA · '.$this->siteHost()), 0, 0, 'L');
+        $pdf->Cell(($width - 30) / 2, 5, $this->latin('Extrait gratuit · '.config('app.name').' · '.$this->siteHost()), 0, 0, 'L');
         $pdf->Cell(($width - 30) / 2, 5, $pageNo.' / '.$pageCount, 0, 0, 'R');
     }
 

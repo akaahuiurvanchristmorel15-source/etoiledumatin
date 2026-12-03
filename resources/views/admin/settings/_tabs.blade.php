@@ -9,6 +9,7 @@
     <a href="{{ route('admin.settings.profile') }}" class="{{ request()->routeIs('admin.settings.profile') ? 'is-active' : '' }}">Mon compte</a>
     @can('manage-store')
         <a href="{{ route('admin.settings.content') }}" class="{{ request()->routeIs('admin.settings.content') ? 'is-active' : '' }}">Contenus du site</a>
+        <a href="{{ route('admin.settings.branding') }}" class="{{ request()->routeIs('admin.settings.branding') ? 'is-active' : '' }}">Nom et logo</a>
         <a href="{{ route('admin.settings.shipping') }}" class="{{ request()->routeIs('admin.settings.shipping') ? 'is-active' : '' }}">Livraison</a>
         <a href="{{ route('admin.settings.maintenance') }}" class="{{ request()->routeIs('admin.settings.maintenance') ? 'is-active' : '' }}">Maintenance</a>
     @endcan

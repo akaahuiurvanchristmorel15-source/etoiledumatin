@@ -4,11 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, follow">
-    <title>Extrait — {{ $book->title }} — NSOROMMA</title>
+    <title>Extrait — {{ $book->title }} — {{ config('app.name') }}</title>
     <link rel="canonical" href="{{ route('catalog.show', $book->slug) }}">
-    <link rel="icon" href="{{ asset('favicon.ico') }}?v=2" sizes="any">
-    <link rel="icon" type="image/png" href="{{ asset('images/brand/favicon.png') }}?v=2">
-    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}?v=2">
+    <x-favicon />
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -53,7 +51,7 @@
         {{-- Mobile : les navigateurs n'affichent pas les PDF intégrés, on propose de l'ouvrir --}}
         <div class="reader-mobile">
             <img src="{{ $cover }}" alt="Couverture de « {{ $book->title }} »" class="reader-cover">
-            <p class="reader-mobile-text">Découvrez les premières pages de ce livre, offertes par NSOROMMA.</p>
+            <p class="reader-mobile-text">Découvrez les premières pages de ce livre, offertes par {{ config('app.name') }}.</p>
             <a href="{{ $previewUrl }}" class="reader-btn reader-btn-ghost">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5A1.5 1.5 0 0 1 3.5 4H9a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5h-6A1.5 1.5 0 0 1 2 16z"/><path d="M22 5.5A1.5 1.5 0 0 0 20.5 4H15a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5h6a1.5 1.5 0 0 0 1.5-1.5z"/></svg>
                 <span>Lire l'extrait</span>

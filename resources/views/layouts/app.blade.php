@@ -4,26 +4,24 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Librairie NSOROMMA — Spiritualité, Philosophie & Savoirs Africains')</title>
+    <title>@yield('title', 'Librairie '.config('app.name').' — Spiritualité, Philosophie & Savoirs Africains')</title>
     <meta name="description" content="@yield('meta_description', 'Librairie en ligne panafricaine spécialisée en spiritualité africaine, philosophie, religion et politique. Achat de livres en téléchargement PDF immédiat ou livraison de livres physiques.')">
     <meta name="robots" content="@yield('robots', 'index, follow')">
     <link rel="canonical" href="@yield('canonical', url()->current())">
 
     {{-- Aperçus de partage (WhatsApp, Facebook, X…) --}}
-    <meta property="og:site_name" content="NSOROMMA">
+    <meta property="og:site_name" content="{{ config('app.name') }}">
     <meta property="og:locale" content="fr_FR">
     <meta property="og:type" content="@yield('og_type', 'website')">
-    <meta property="og:title" content="@yield('title', 'Librairie NSOROMMA — Spiritualité, Philosophie & Savoirs Africains')">
+    <meta property="og:title" content="@yield('title', 'Librairie '.config('app.name').' — Spiritualité, Philosophie & Savoirs Africains')">
     <meta property="og:description" content="@yield('meta_description', 'Librairie en ligne panafricaine : spiritualité, philosophie, religion et savoirs africains en papier, PDF et audio.')">
     <meta property="og:url" content="@yield('canonical', url()->current())">
-    <meta property="og:image" content="@yield('og_image', asset('images/brand/nsoromma-logo.png'))">
+    <meta property="og:image" content="@yield('og_image', \App\Models\Setting::brandUrl('logo'))">
     <meta name="twitter:card" content="@yield('twitter_card', 'summary')">
 
     @stack('structured-data')
 
-    <link rel="icon" href="{{ asset('favicon.ico') }}?v=2" sizes="any">
-    <link rel="icon" type="image/png" href="{{ asset('images/brand/favicon.png') }}?v=2">
-    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}?v=2">
+    <x-favicon />
 
     {{-- Mode jour / nuit : choix mémorisé, sinon réglage de l'appareil ; appliqué avant l'affichage pour éviter tout flash --}}
     <meta name="color-scheme" content="light dark">
@@ -187,8 +185,8 @@
         <!-- 4. Pied de page -->
         <footer class="site-footer" role="contentinfo">
             <div class="site-footer-brand">
-                <img src="{{ asset('images/brand/nsoromma-mark.png') }}" alt="" width="26" height="26">
-                <span>© {{ date('Y') }} NSOROMMA — Librairie panafricaine</span>
+                <img src="{{ \App\Models\Setting::brandUrl('mark') }}" alt="" width="26" height="26">
+                <span>© {{ date('Y') }} {{ config('app.name') }} — Librairie panafricaine</span>
             </div>
             <nav class="site-footer-links" aria-label="Liens du pied de page">
                 <a href="{{ route('catalog.index') }}">Catalogue</a>

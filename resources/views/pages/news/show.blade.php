@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', $article->title.' — Actualités NSOROMMA')
+@section('title', $article->title.' — Actualités '.config('app.name'))
 @section('meta_description', Str::limit(strip_tags($article->excerpt), 160))
 @section('canonical', route('news.show', $article->slug))
 @section('og_type', 'article')
@@ -18,8 +18,8 @@
             'datePublished' => $article->event_date ? null : $article->published_at->toAtomString(),
             'startDate' => $article->event_date?->toAtomString(),
             'location' => $article->event_date && $article->location ? ['@type' => 'Place', 'name' => $article->location, 'address' => $article->location] : null,
-            'organizer' => $article->event_date ? ['@type' => 'Organization', 'name' => 'NSOROMMA', 'url' => route('home')] : null,
-            'publisher' => $article->event_date ? null : ['@type' => 'Organization', 'name' => 'NSOROMMA'],
+            'organizer' => $article->event_date ? ['@type' => 'Organization', 'name' => config('app.name'), 'url' => route('home')] : null,
+            'publisher' => $article->event_date ? null : ['@type' => 'Organization', 'name' => config('app.name')],
         ]);
     @endphp
     <script type="application/ld+json">{!! json_encode($structuredData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>

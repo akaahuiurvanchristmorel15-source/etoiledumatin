@@ -1,7 +1,7 @@
 @extends('layouts.app')
-@section('title', 'Nouveau mot de passe — NSOROMMA')
+@section('title', 'Nouveau mot de passe — '.config('app.name'))
 @section('robots', 'noindex, nofollow')
-@section('meta_description', 'Choisissez un nouveau mot de passe pour votre compte NSOROMMA.')
+@section('meta_description', 'Choisissez un nouveau mot de passe pour votre compte '.config('app.name').'.')
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/pages.css') }}?v={{ filemtime(public_path('css/pages.css')) }}">

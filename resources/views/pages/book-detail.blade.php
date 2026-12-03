@@ -1,9 +1,9 @@
 @extends('layouts.app')
-@section('title', $book->title.' — NSOROMMA')
+@section('title', $book->title.' — '.config('app.name'))
 @section('meta_description', Str::limit(strip_tags($book->description), 160))
 @section('canonical', route('catalog.show', $book->slug))
 @section('og_type', 'book')
-@section('og_image', $book->cover_image ? asset($book->cover_image) : asset('images/brand/nsoromma-logo.png'))
+@section('og_image', $book->cover_image ? asset($book->cover_image) : \App\Models\Setting::brandUrl('logo'))
 @section('twitter_card', 'summary_large_image')
 
 @push('structured-data')
@@ -194,7 +194,7 @@
                         <dl class="spotlight-details">
                             <div>
                                 <dt>Édition</dt>
-                                <dd>{{ $book->publisher ?: 'NSOROMMA' }}@if($book->published_year), {{ $book->published_year }}@endif
+                                <dd>{{ $book->publisher ?: config('app.name') }}@if($book->published_year), {{ $book->published_year }}@endif
                                     @if($book->category)<br>Collection {{ $book->category->name }}@endif</dd>
                             </div>
                             <div>

@@ -6,10 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Middleware\BlockVisitorsDuringMaintenance;
 use App\Models\AuditLog;
 use App\Models\Setting;
+use App\Rules\NoEmbeddedCode;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
@@ -110,6 +113,84 @@ class SettingsController extends Controller
         AuditLog::log($request->user()->id, 'site_content_updated');
 
         return back()->with('success', 'Les contenus du site ont été mis à jour.');
+    }
+
+    /**
+     * Identité du site : nom, symbole, logo complet et icône d'onglet.
+     */
+    public function branding(): View
+    {
+        Gate::authorize('manage-store');
+
+        return view('admin.settings.branding');
+    }
+
+    /**
+     * Remplace (ou rétablit) les fichiers de marque ; l'ancien fichier envoyé est supprimé.
+     */
+    public function updateBranding(Request $request): RedirectResponse
+    {
+        Gate::authorize('manage-store');
+
+        $image = ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'extensions:png,jpg,jpeg,webp', new NoEmbeddedCode];
+
+        $request->merge(['site_name' => trim(strip_tags((string) $request->input('site_name')))]);
+
+        $request->validate([
+            'site_name' => ['nullable', 'string', 'min:2', 'max:40', 'regex:/^[^<>{}]+$/u'],
+            'mark' => [...$image, 'max:2048', 'dimensions:min_width=64,min_height=64,max_width=4000,max_height=4000'],
+            'logo' => [...$image, 'max:4096', 'dimensions:min_width=200,min_height=100,max_width=6000,max_height=6000'],
+            'favicon' => ['nullable', 'image', 'mimes:png', 'extensions:png', 'max:512', 'dimensions:ratio=1,min_width=32,max_width=1024', new NoEmbeddedCode],
+            'reset' => ['array'],
+            'reset.*' => [Rule::in(array_keys(Setting::BRAND_DEFAULTS))],
+        ], [
+            'favicon.dimensions' => 'L\'icône d\'onglet doit être carrée, entre 32 et 1 024 pixels de côté.',
+        ], [
+            'site_name' => 'nom du site',
+            'mark' => 'symbole',
+            'logo' => 'logo complet',
+            'favicon' => 'icône d\'onglet',
+        ]);
+
+        $changed = [];
+
+        // Vide : le nom d'origine est rétabli
+        $siteName = $request->input('site_name') ?: null;
+
+        if ($siteName !== Setting::get('branding.site_name')) {
+            Setting::put('branding.site_name', $siteName);
+            $changed[] = 'site_name';
+
+            $name = $siteName ?? Setting::DEFAULT_SITE_NAME;
+            config(['app.name' => $name, 'mail.from.name' => $name]);
+        }
+
+        foreach (array_keys(Setting::BRAND_DEFAULTS) as $name) {
+            $file = $request->file($name);
+            $reset = in_array($name, $request->input('reset', []), true);
+
+            if (! $file && ! $reset) {
+                continue;
+            }
+
+            $previous = Setting::get('branding.'.$name);
+
+            Setting::put('branding.'.$name, $file ? 'storage/'.$file->store('branding', 'public') : null);
+
+            if ($previous) {
+                Storage::disk('public')->delete(Str::after($previous, 'storage/'));
+            }
+
+            $changed[] = $name;
+        }
+
+        if ($changed === []) {
+            return back()->with('info', 'Aucune modification : le nom et le logo du site sont inchangés.');
+        }
+
+        AuditLog::log($request->user()->id, 'branding_updated', ['assets' => $changed]);
+
+        return back()->with('success', 'Le nom et le logo du site ont été mis à jour.');
     }
 
     public function maintenance(): View

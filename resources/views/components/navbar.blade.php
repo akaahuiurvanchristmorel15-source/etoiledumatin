@@ -26,8 +26,8 @@
     @endphp
 
     <aside class="site-rail" aria-label="Navigation principale">
-        <a href="{{ route('home') }}" class="site-rail-logo" aria-label="Accueil NSOROMMA">
-            <img src="{{ asset('images/brand/nsoromma-mark.png') }}" alt="" width="34" height="34">
+        <a href="{{ route('home') }}" class="site-rail-logo" aria-label="Accueil {{ config('app.name') }}">
+            <img src="{{ \App\Models\Setting::brandUrl('mark') }}" alt="" width="34" height="34">
         </a>
 
         <nav class="site-rail-nav">
@@ -129,7 +129,7 @@
         </button>
 
         <!-- Brand Logo Centré -->
-        <a href="{{ route('home') }}" class="logo-text" aria-label="Accueil NSOROMMA">
+        <a href="{{ route('home') }}" class="logo-text" aria-label="Accueil {{ config('app.name') }}">
             <x-brand-logo :size="28" name-size="1rem" />
         </a>
 
@@ -191,9 +191,9 @@
            x-transition:leave="drawer-slide" x-transition:leave-start="drawer-slide-in" x-transition:leave-end="drawer-slide-out">
 
         <div class="drawer-head">
-            <a href="{{ route('home') }}" class="drawer-brand" aria-label="Accueil NSOROMMA">
-                <img src="{{ asset('images/brand/nsoromma-mark.png') }}" alt="" width="28" height="28">
-                <span>NSOROMMA</span>
+            <a href="{{ route('home') }}" class="drawer-brand" aria-label="Accueil {{ config('app.name') }}">
+                <img src="{{ \App\Models\Setting::brandUrl('mark') }}" alt="" width="28" height="28">
+                <span>{{ config('app.name') }}</span>
             </a>
             <button type="button" class="drawer-close" @click="mobileMenuOpen = false" aria-label="Fermer le menu">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>

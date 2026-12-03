@@ -1,7 +1,7 @@
 @extends('layouts.app')
-@section('title', 'Confirmez votre e-mail — NSOROMMA')
+@section('title', 'Confirmez votre e-mail — '.config('app.name'))
 @section('robots', 'noindex, nofollow')
-@section('meta_description', 'Confirmez votre adresse e-mail pour sécuriser votre compte NSOROMMA.')
+@section('meta_description', 'Confirmez votre adresse e-mail pour sécuriser votre compte '.config('app.name').'.')
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/pages.css') }}?v={{ filemtime(public_path('css/pages.css')) }}">

@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Connexion — NSOROMMA')
+@section('title', 'Connexion — '.config('app.name'))
 @section('robots', 'noindex, nofollow')
 @section('meta_description', 'Connectez-vous à votre espace lecteur pour accéder à votre bibliothèque et à vos commandes.')
 

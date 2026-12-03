@@ -1,7 +1,7 @@
 @extends('layouts.app')
-@section('title', 'Commande '.$order->order_number.' — NSOROMMA')
+@section('title', 'Commande '.$order->order_number.' — '.config('app.name'))
 @section('robots', 'noindex, nofollow')
-@section('meta_description', 'Le récapitulatif de votre commande NSOROMMA.')
+@section('meta_description', 'Le récapitulatif de votre commande '.config('app.name').'.')
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/pages.css') }}?v={{ filemtime(public_path('css/pages.css')) }}">

@@ -56,7 +56,7 @@
 
                     <div class="field">
                         <label class="label" for="publisher">Éditeur</label>
-                        <input type="text" id="publisher" name="publisher" value="{{ old('publisher', $isNew ? "Éditions NSOROMMA" : $book->publisher) }}" maxlength="255" class="input">
+                        <input type="text" id="publisher" name="publisher" value="{{ old('publisher', $isNew ? 'Éditions '.config('app.name') : $book->publisher) }}" maxlength="255" class="input">
                     </div>
 
                     <div class="field">

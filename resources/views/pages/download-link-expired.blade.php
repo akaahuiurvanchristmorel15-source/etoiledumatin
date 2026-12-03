@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Lien de téléchargement expiré — NSOROMMA')
+@section('title', 'Lien de téléchargement expiré — '.config('app.name'))
 @section('robots', 'noindex, nofollow')
 @section('meta_description', 'Ce lien de téléchargement a expiré : générez-en un nouveau depuis votre commande.')
 
